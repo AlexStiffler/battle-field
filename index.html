@@ -13,6 +13,7 @@
 <header><h1>Battle <em>field</em></h1><p>Paint your armies. Watch them clash.</p></header>
 <section class="board" aria-label="Battle sandbox">
 <div class="score"><span class="ember">● Ember <b id="ember">0</b></span><span id="status" role="status">Ready</span><span class="tide">● Tide <b id="tide">0</b></span></div>
+<div class="scenarios"><label>Scenario <select id="scenario"><option value="open">Open field</option><option value="pass">Cinder Pass</option><option value="ring">The Encirclement</option><option value="cross">Crossfire</option></select></label><button id="load">Load scenario</button></div>
 <canvas id="field" aria-label="Battlefield drawing area">Your browser needs canvas support to play.</canvas>
 <div class="controls">
 <div class="tools" role="group" aria-label="Brush tool">
@@ -20,6 +21,7 @@
 <button data-tool="1" class="tide" aria-pressed="false">Tide</button>
 <button data-tool="erase" aria-pressed="false">Erase</button>
 </div>
+<label>Unit <select id="role"><option value="scout">Scout</option><option value="guard">Guard</option><option value="ranger">Ranger</option></select></label>
 <label>Brush <input id="size" type="range" min="14" max="64" value="31"></label>
 <div class="actions"><button id="clear">Clear</button><button id="run">Start battle</button></div>
 </div>

@@ -7,7 +7,53 @@ const counters = [document.querySelector('#ember'), document.querySelector('#tid
 const colors = ['#ff9671', '#7edac5'];
 const units = [];
 const sparks = [];
-const limit = 650;
+const limit = 420;
+const roleSelect = document.querySelector('#role');
+const scenarioSelect = document.querySelector('#scenario');
+const roles = {
+  scout: { health: .85, speed: 74, reach: 12, power: 1.05 },
+  guard: { health: 2.2, speed: 36, reach: 15, power: 1.35 },
+  ranger: { health: .65, speed: 46, reach: 85, power: .65 }
+};
+let terrain = 'open';
+
+function addUnit(x, y, team, role) {
+  if (units.length >= limit) return;
+  const stats = roles[role];
+  units.push({
+    x: Math.max(8, Math.min(width - 8, x)),
+    y: Math.max(8, Math.min(height - 8, y)),
+    team, role, health: stats.health, speed: stats.speed * (.9 + Math.random() * .2),
+    heading: team === 0 ? 0 : Math.PI
+  });
+}
+
+function loadScenario() {
+  if (!width) resize();
+  running = false;
+  units.length = 0;
+  sparks.length = 0;
+  terrain = scenarioSelect.value;
+  for (let i = 0; i < 30 && terrain !== 'open'; i++) {
+    const row = i % 10;
+    const column = Math.floor(i / 10);
+    const y = .22 + row * .062;
+    const angle = i * Math.PI * 2 / 30;
+    if (terrain === 'ring') {
+      addUnit(width * (.5 + Math.cos(angle) * .12), height * (.5 + Math.sin(angle) * .15), 0, i % 3 ? 'guard' : 'ranger');
+      addUnit(width * (.5 + Math.cos(angle) * .36), height * (.5 + Math.sin(angle) * .39), 1, i % 3 ? 'scout' : 'ranger');
+    } else if (terrain === 'cross') {
+      addUnit(width * (.21 + column * .035), height * y, 0, column ? 'guard' : 'scout');
+      addUnit(width * (.59 + row * .026), height * ((column % 2 ? .72 : .25) + column * .045), 1, column ? 'ranger' : 'scout');
+    } else {
+      addUnit(width * (.34 - column * .035), height * y, 0, column ? 'scout' : 'guard');
+      addUnit(width * (.66 + column * .035), height * y, 1, column ? 'ranger' : 'guard');
+    }
+  }
+  message = 'Ready';
+  updateControls();
+}
+document.querySelector('#load').addEventListener('click', loadScenario);
 let width = 0;
 let height = 0;
 let ratio = 1;
@@ -53,14 +99,7 @@ function stamp(x, y, activeTool) {
   for (let i = 0; i < Math.ceil(radius / 9) && units.length < limit; i++) {
     const angle = Math.random() * Math.PI * 2;
     const distance = Math.sqrt(Math.random()) * radius * .78;
-    units.push({
-      x: Math.max(4, Math.min(width - 4, x + Math.cos(angle) * distance)),
-      y: Math.max(4, Math.min(height - 4, y + Math.sin(angle) * distance)),
-      team: activeTool,
-      health: 1,
-      speed: 36 + Math.random() * 26,
-      heading: activeTool === 0 ? 0 : Math.PI
-    });
+    addUnit(x + Math.cos(angle) * distance, y + Math.sin(angle) * distance, activeTool, roleSelect.value);
   }
 }
 
@@ -101,6 +140,11 @@ for (const eventName of ['pointerup', 'pointercancel', 'lostpointercapture']) {
 }
 canvas.addEventListener('pointerleave', () => { hover = null; });
 canvas.addEventListener('contextmenu', event => event.preventDefault());
+canvas.addEventListener('wheel', event => {
+  if (event.ctrlKey || !event.deltaY) return;
+  event.preventDefault();
+  size.valueAsNumber += event.deltaY < 0 ? 3 : -3;
+}, { passive: false });
 
 document.querySelectorAll('[data-tool]').forEach(button => {
   button.addEventListener('click', () => {
@@ -157,8 +201,12 @@ function advance(dt) {
       }
     }
     unit.heading = Math.atan2(target.y - unit.y, target.x - unit.x);
-    if (nearest <= 105) {
-      target.health -= dt * unit.speed / 42;
+    const stats = roles[unit.role];
+    if (nearest <= stats.reach ** 2) {
+      target.health -= dt * stats.power;
+      if (unit.role === 'ranger' && Math.random() < dt * 3) {
+        sparks.push({ x: unit.x, y: unit.y, endX: target.x, endY: target.y, team: unit.team, life: .15 });
+      }
       continue;
     }
     let dx = Math.cos(unit.heading);
@@ -190,10 +238,36 @@ function advance(dt) {
 function draw(dt) {
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   ctx.clearRect(0, 0, width, height);
-  ctx.fillStyle = '#343e31';
+  const palettes = {
+    open: ['#253f34', '#0c1718', '#7fa998'],
+    pass: ['#684034', '#231820', '#dca47b'],
+    ring: ['#304f5d', '#101b2a', '#80acc1'],
+    cross: ['#4f4376', '#18172a', '#aea0cf']
+  };
+  if (!width || !height) return;
+  const [center, edge, lines] = palettes[terrain];
+  const gradient = ctx.createRadialGradient(width / 2, height / 2, 0, width / 2, height / 2, Math.max(width, height) * .65);
+  gradient.addColorStop(0, center);
+  gradient.addColorStop(1, edge);
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, width, height);
+  ctx.strokeStyle = lines;
+  ctx.fillStyle = lines;
+  ctx.globalAlpha = .19;
+  for (let band = 0; band < 12; band++) {
+    ctx.beginPath();
+    for (let x = 0; x <= width + 12; x += 12) {
+      const phase = x / width * 7;
+      const y = height * ((band + 1) / 13 + .04 * Math.sin(phase + band * .49) + .025 * Math.cos(phase * 1.85 - band));
+      if (x === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
   for (let y = 14; y < height; y += 24) {
     for (let x = 14; x < width; x += 24) ctx.fillRect(x, y, 1.5, 1.5);
   }
+  ctx.globalAlpha = 1;
   for (let i = sparks.length - 1; i >= 0; i--) {
     const spark = sparks[i];
     spark.life -= dt;
@@ -204,24 +278,47 @@ function draw(dt) {
     ctx.globalAlpha = spark.life / .35;
     ctx.strokeStyle = colors[spark.team];
     ctx.beginPath();
-    ctx.arc(spark.x, spark.y, 4 + (.35 - spark.life) * 22, 0, Math.PI * 2);
+    if (spark.endX !== undefined) {
+      ctx.moveTo(spark.x, spark.y);
+      ctx.lineTo(spark.endX, spark.endY);
+    } else {
+      ctx.arc(spark.x, spark.y, 4 + (.35 - spark.life) * 22, 0, Math.PI * 2);
+    }
     ctx.stroke();
   }
   ctx.globalAlpha = 1;
   for (const unit of units) {
     ctx.save();
     ctx.translate(unit.x, unit.y);
-    ctx.rotate(unit.heading);
-    ctx.fillStyle = colors[unit.team];
+    const moving = running ? Math.sin(previous * .017 + unit.x * .12) : 0;
+    ctx.translate(0, moving);
+    ctx.scale(Math.cos(unit.heading) < 0 ? -1 : 1, 1);
+    ctx.fillStyle = '#0b1214';
     ctx.beginPath();
-    if (unit.team === 0) {
-      ctx.moveTo(5, 0);
-      ctx.lineTo(-3, 3.5);
-      ctx.lineTo(-3, -3.5);
+    ctx.ellipse(0, 5, 7, 3, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = colors[unit.team];
+    ctx.strokeStyle = '#0b1417';
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    if (unit.role === 'guard') {
+      ctx.roundRect(-7, -7, 14, 12, 3);
+    } else if (unit.role === 'ranger') {
+      ctx.moveTo(-7, 4);
+      ctx.lineTo(-4, -4);
+      ctx.lineTo(0, -9);
+      ctx.lineTo(6, -3);
+      ctx.lineTo(7, 4);
+      ctx.closePath();
     } else {
-      ctx.arc(0, 0, 3.5, 0, Math.PI * 2);
+      ctx.ellipse(0, -1, 6, 6, 0, 0, Math.PI * 2);
     }
     ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#132124';
+    ctx.fillRect(0, -3, 5, unit.role === 'guard' ? 2 : 3);
+    ctx.fillStyle = '#fff0c4';
+    ctx.fillRect(3, -3, 1.25, 1.25);
     ctx.restore();
   }
   if (hover) {

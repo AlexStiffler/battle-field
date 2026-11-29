@@ -26,3 +26,15 @@ button:focus-visible, input:focus-visible { outline: 2px solid #fff; outline-off
 #run:hover { background: #f4e8a7; }
 .hint { font-size: .82rem; text-align: center; }
 @media (max-width: 540px) { .controls { padding: 9px; } .actions { margin-left: auto; } button { padding-inline: 8px; } header p { margin: 5px 0; } }
+
+:root { background: #101317; color: #f6efdf; }
+body { background: radial-gradient(ellipse at 50% 0%, #29262c, transparent 70%); min-height: 100vh; }
+.board { border-color: #514b4e; background: #1d2027; box-shadow: 0 20px 65px #0008; }
+.score { background: #25262e; padding: 15px 16px; }
+.scenarios { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 16px; background: #1a1c22; border-top: 1px solid #423e46; }
+.scenarios button { min-height: 34px; padding-block: 5px; }
+select { max-width: 100%; border: 1px solid #5c5663; border-radius: 7px; background: #272933; color: inherit; padding: 7px; font: inherit; }
+select:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+button { border-color: #5a5560; background: #292b36; }
+button:hover, button[aria-pressed=true] { background: #393541; }
+canvas { border-color: #423e46; }
