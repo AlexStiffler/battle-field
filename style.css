@@ -1,0 +1,28 @@
+* { box-sizing: border-box; }
+:root { color-scheme: dark; font-family: system-ui, sans-serif; color: #f1eee4; background: #151713; }
+body { margin: 0; }
+main { width: min(1120px, 94vw); margin: 0 auto; padding: clamp(18px, 5vh, 64px) 0 24px; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 20px; margin-bottom: 18px; }
+h1 { font-family: Georgia, serif; font-size: clamp(44px, 8vw, 86px); font-weight: normal; letter-spacing: -.07em; line-height: .95; margin: 0; }
+h1 em { color: #d9ce91; }
+p { color: #bcbfb1; }
+.board { border: 1px solid #4b4d40; border-radius: 15px; overflow: hidden; background: #21241d; }
+.score, .controls { padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.score { font: 600 .88rem ui-monospace, Consolas, monospace; }
+.score b { margin-left: .4em; }
+.ember { color: #ff9671; }
+.tide { color: #7edac5; }
+#status { color: #d9ce91; text-align: center; }
+canvas { display: block; width: 100%; height: clamp(270px, 58vh, 660px); touch-action: none; cursor: crosshair; background: #191e18; border-block: 1px solid #4b4d40; }
+.controls { flex-wrap: wrap; }
+.tools, .actions, label { display: flex; align-items: center; gap: 7px; }
+label { color: #dadccd; font-size: .9rem; }
+input { width: clamp(70px, 12vw, 125px); accent-color: #d9ce91; }
+button { border: 1px solid #5b6052; background: #282c24; border-radius: 7px; padding: 9px 12px; min-height: 40px; font: inherit; cursor: pointer; }
+button:hover { background: #3b4135; }
+button[aria-pressed=true] { border-color: currentColor; background: #34382f; }
+button:focus-visible, input:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+#run { color: #171911; background: #e5d991; border-color: #e5d991; font-weight: 700; }
+#run:hover { background: #f4e8a7; }
+.hint { font-size: .82rem; text-align: center; }
+@media (max-width: 540px) { .controls { padding: 9px; } .actions { margin-left: auto; } button { padding-inline: 8px; } header p { margin: 5px 0; } }

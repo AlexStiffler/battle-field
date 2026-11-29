@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Paint two armies and watch them face off in a browser sandbox.">
+<title>Battle field</title>
+<link rel="stylesheet" href="./style.css">
+<script src="./game.js" defer></script>
+</head>
+<body>
+<main>
+<header><h1>Battle <em>field</em></h1><p>Paint your armies. Watch them clash.</p></header>
+<section class="board" aria-label="Battle sandbox">
+<div class="score"><span class="ember">● Ember <b id="ember">0</b></span><span id="status" role="status">Ready</span><span class="tide">● Tide <b id="tide">0</b></span></div>
+<canvas id="field" aria-label="Battlefield drawing area">Your browser needs canvas support to play.</canvas>
+<div class="controls">
+<div class="tools" role="group" aria-label="Brush tool">
+<button data-tool="0" class="ember" aria-pressed="true">Ember</button>
+<button data-tool="1" class="tide" aria-pressed="false">Tide</button>
+<button data-tool="erase" aria-pressed="false">Erase</button>
+</div>
+<label>Brush <input id="size" type="range" min="14" max="64" value="31"></label>
+<div class="actions"><button id="clear">Clear</button><button id="run">Start battle</button></div>
+</div>
+</section>
+<p class="hint">Drag to paint · Right-drag to erase · Space to start or pause</p>
+</main>
+</body>
+</html>
